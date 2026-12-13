@@ -314,7 +314,7 @@ async function tabMine(el) {
   const b = (bal || []).find((x) => x.employee_id === me.id) || {};
   const earned = Number(b.accrued || 0) + Number(b.adjustments || 0);
 
-  // Demi-journée mise en commentaire (inactive) pour les OP 2 à 5 (non responsables).
+  // Demi-journée et ligne « décomptés / solde » mises en commentaire (inactives) pour les OP 2 à 5 (non responsables).
   // Pour la réactiver pour tous : const actif = true;
   const actif = isAdmin;
   const debut = actif ? '' : '<!--', fin = actif ? '' : '-->';
@@ -338,7 +338,7 @@ async function tabMine(el) {
           <label>Type<select name="leave_type">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
         </div>
         ${debut}<p class="small muted">Demi-journée : même date « Du » et « Au », puis « jusqu’à midi » (matin) ou « à partir de l’après-midi ».</p>${fin}
-        <div class="preview" id="preview"></div>
+        ${debut}<div class="preview" id="preview"></div>${fin}
         <button type="submit">Envoyer la demande</button>
       </form>
     </div>
@@ -356,7 +356,7 @@ async function tabMine(el) {
 
   const form = $('#newreq', el);
   const updatePreview = async () => {
-    const s = form.start_date.value, e = form.end_date.value, p = $('#preview', el);
+    const s = form.start_date.value, e = form.end_date.value, p = $('#preview', el) || {}; // {} quand la ligne est en commentaire
     if (s && !e) form.end_date.value = s;
     if (form.end_date.value) form.end_date.min = s || today();
     if (!s || !form.end_date.value) return (p.textContent = '');
