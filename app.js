@@ -314,10 +314,9 @@ async function tabMine(el) {
   const b = (bal || []).find((x) => x.employee_id === me.id) || {};
   const earned = Number(b.accrued || 0) + Number(b.adjustments || 0);
 
-  // Demi-journée et ligne « décomptés / solde » mises en commentaire (inactives) pour les OP 2 à 5 (non responsables).
-  // Pour la réactiver pour tous : const actif = true;
-  const actif = isAdmin;
-  const debut = actif ? '' : '<!--', fin = actif ? '' : '-->';
+  // Demi-journée : en commentaire (inactive) pour TOUS les opérateurs.
+  // Ligne « décomptés / solde » : en commentaire pour les OP 2 à 5 seulement.
+  const debut = isAdmin ? '' : '<!--', fin = isAdmin ? '' : '-->';
 
   el.innerHTML = `
     <div class="stats">
@@ -332,12 +331,12 @@ async function tabMine(el) {
       <form id="newreq">
         <div class="row">
           <label>Du<input type="date" name="start_date" required min="${today()}">
-            ${debut}<select name="start_half"><option value="0">dès le matin</option><option value="1">à partir de l’après-midi</option></select>${fin}</label>
+            <!-- <select name="start_half"><option value="0">dès le matin</option><option value="1">à partir de l’après-midi</option></select> --></label>
           <label>Au (inclus)<input type="date" name="end_date" required min="${today()}">
-            ${debut}<select name="end_half"><option value="0">jusqu’au soir</option><option value="1">jusqu’à midi</option></select>${fin}</label>
+            <!-- <select name="end_half"><option value="0">jusqu’au soir</option><option value="1">jusqu’à midi</option></select> --></label>
           <label>Type<select name="leave_type">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
         </div>
-        ${debut}<p class="small muted">Demi-journée : même date « Du » et « Au », puis « jusqu’à midi » (matin) ou « à partir de l’après-midi ».</p>${fin}
+        <!-- <p class="small muted">Demi-journée : même date « Du » et « Au », puis « jusqu’à midi » (matin) ou « à partir de l’après-midi ».</p> -->
         ${debut}<div class="preview" id="preview"></div>${fin}
         <button type="submit">Envoyer la demande</button>
       </form>
