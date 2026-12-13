@@ -6,8 +6,8 @@
 //  NEVER put the "secret" / "service_role" key here.
 // ============================================================
 
-export const SUPABASE_URL = 'https://VOTRE-PROJET.supabase.co';
-export const SUPABASE_KEY = 'VOTRE_CLE_PUBLIQUE';
+export const SUPABASE_URL = 'https://mfddbqwknxtwjilrrpkr.supabase.co';
+export const SUPABASE_KEY = 'sb_publishable_bpy5MfuY1oBT7SoouQVYEA_oyUc5Ur6';
 
 // Shared employee mailbox. Employees log in with an identifiant such as
 // "op_alice", which becomes  pharmacie.libron+op_alice@gmail.com  behind the scenes
