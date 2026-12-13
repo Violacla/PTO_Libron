@@ -314,6 +314,11 @@ async function tabMine(el) {
   const b = (bal || []).find((x) => x.employee_id === me.id) || {};
   const earned = Number(b.accrued || 0) + Number(b.adjustments || 0);
 
+  // Demi-journée mise en commentaire (inactive) pour les OP 2 à 5 (non responsables).
+  // Pour la réactiver pour tous : const actif = true;
+  const actif = isAdmin;
+  const debut = actif ? '' : '<!--', fin = actif ? '' : '-->';
+
   el.innerHTML = `
     <div class="stats">
       <div class="stat"><div class="k">Acquis</div><div class="v">${fmtDays(earned)}</div></div>
@@ -327,12 +332,12 @@ async function tabMine(el) {
       <form id="newreq">
         <div class="row">
           <label>Du<input type="date" name="start_date" required min="${today()}">
-            <select name="start_half"><option value="0">dès le matin</option><option value="1">à partir de l’après-midi</option></select></label>
+            ${debut}<select name="start_half"><option value="0">dès le matin</option><option value="1">à partir de l’après-midi</option></select>${fin}</label>
           <label>Au (inclus)<input type="date" name="end_date" required min="${today()}">
-            <select name="end_half"><option value="0">jusqu’au soir</option><option value="1">jusqu’à midi</option></select></label>
+            ${debut}<select name="end_half"><option value="0">jusqu’au soir</option><option value="1">jusqu’à midi</option></select>${fin}</label>
           <label>Type<select name="leave_type">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
         </div>
-        <p class="small muted">Demi-journée : même date « Du » et « Au », puis « jusqu’à midi » (matin) ou « à partir de l’après-midi ».</p>
+        ${debut}<p class="small muted">Demi-journée : même date « Du » et « Au », puis « jusqu’à midi » (matin) ou « à partir de l’après-midi ».</p>${fin}
         <div class="preview" id="preview"></div>
         <button type="submit">Envoyer la demande</button>
       </form>
@@ -356,21 +361,22 @@ async function tabMine(el) {
     if (form.end_date.value) form.end_date.min = s || today();
     if (!s || !form.end_date.value) return (p.textContent = '');
     if (form.end_date.value < s) return (p.textContent = 'La date de fin est avant la date de début.');
-    const sh = form.start_half.value === '1', eh = form.end_half.value === '1';
+    const sh = form.start_half?.value === '1', eh = form.end_half?.value === '1';
     if (s === form.end_date.value && sh && eh) return (p.textContent = 'Choisissez soit le matin, soit l’après-midi.');
     const days = await q(sb.rpc('count_leave_days', { p_start: s, p_end: form.end_date.value, p_start_half: sh, p_end_half: eh }));
     if (days === null) return;
-    let txt = `= ${fmtDays(days)} décomptés (dimanches, jours fériés et jours de repos exclus)`;
+    // Texte « jours décomptés / repos » : affiché seulement pour les responsables (OP 6 et 7)
+    let txt = isAdmin ? `= ${fmtDays(days)} décomptés (dimanches, jours fériés et jours de repos exclus)` : '';
     if (form.leave_type.value === 'conges_payes' && Number(days) > Number(b.available || 0)) {
-      txt += ` — attention : dépasse votre solde disponible (${fmtDays(b.available)})`;
+      txt += `${txt ? ' — ' : ''}attention : dépasse votre solde disponible (${fmtDays(b.available)})`;
     }
     p.textContent = txt;
   };
   form.start_date.onchange = updatePreview;
   form.end_date.onchange = updatePreview;
   form.leave_type.onchange = updatePreview;
-  form.start_half.onchange = updatePreview;
-  form.end_half.onchange = updatePreview;
+  if (form.start_half) form.start_half.onchange = updatePreview;
+  if (form.end_half) form.end_half.onchange = updatePreview;
 
   form.onsubmit = async (e) => {
     e.preventDefault();
