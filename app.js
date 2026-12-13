@@ -3,7 +3,15 @@
 // This file only displays data and sends requests.
 
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY, PHARMACY_NAME, IDLE_MINUTES } from './config.js';
+import { SUPABASE_URL, SUPABASE_KEY, PHARMACY_NAME, IDLE_MINUTES, SHARED_EMAIL } from './config.js';
+
+// "op_alice" -> "boite+op_alice@gmail.com" ; a full email is used as-is (managers)
+export function toEmail(login) {
+  const id = String(login || '').trim().toLowerCase();
+  if (id.includes('@')) return id;
+  const [local, domain] = String(SHARED_EMAIL || '').toLowerCase().split('@');
+  return `${local}+${id.replace(/[^a-z0-9._-]/g, '')}@${domain}`;
+}
 
 // Read invite / reset links BEFORE the client consumes the URL
 const hashParams = new URLSearchParams(location.hash.slice(1));
@@ -106,7 +114,7 @@ function showLogin(message = '') {
       <h1>Congés — ${esc(PHARMACY_NAME)}</h1>
       ${message ? `<div class="note">${esc(message)}</div>` : ''}
       <form id="login">
-        <label>E-mail<input type="email" name="email" required autocomplete="username"></label>
+        <label>Identifiant (ex. op_alice) ou e-mail<input type="text" name="email" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
         <label>Mot de passe<input type="password" name="password" required autocomplete="current-password"></label>
         <button type="submit">Se connecter</button>
       </form>
@@ -116,14 +124,15 @@ function showLogin(message = '') {
     e.preventDefault();
     const f = new FormData(e.target);
     const btn = e.target.querySelector('button'); btn.disabled = true;
-    const { error } = await sb.auth.signInWithPassword({ email: f.get('email').trim(), password: f.get('password') });
+    const { error } = await sb.auth.signInWithPassword({ email: toEmail(f.get('email')), password: f.get('password') });
     btn.disabled = false;
-    if (error) return toast('E-mail ou mot de passe incorrect.', true);
+    if (error) return toast('Identifiant ou mot de passe incorrect.', true);
     afterLogin();
   };
   $('#forgot').onclick = async () => {
     const email = $('#login [name=email]').value.trim();
-    if (!email) return toast('Saisissez d’abord votre e-mail.', true);
+    if (!email) return toast('Saisissez d’abord votre identifiant ou e-mail.', true);
+    if (!email.includes('@')) return toast('Mot de passe oublié : demandez à un responsable de le réinitialiser.', true);
     await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
     toast('Si ce compte existe, un e-mail de réinitialisation a été envoyé.');
   };
@@ -269,12 +278,14 @@ async function render() {
     <header class="top">
       <h1>Congés — ${esc(PHARMACY_NAME)}</h1>
       <div class="actions"><span class="who">${esc(me.full_name)}${isAdmin ? ' · responsable' : ''}${trusted ? ' · ordinateur de confiance' : ''}</span>
+        <button class="secondary sm" id="chpw">Mot de passe</button>
         <button class="secondary sm" id="logout">Déconnexion</button></div>
     </header>
     <nav class="tabs">${TABS.filter(([, , adm]) => !adm || isAdmin)
       .map(([k, label]) => `<button data-tab="${k}" class="${k === tab ? 'active' : ''}">${label}${k === 'pending' ? '<span id="pcount"></span>' : ''}</button>`).join('')}</nav>
     <section id="content"><p class="muted">Chargement…</p></section>`;
   $('#logout').onclick = logout;
+  $('#chpw').onclick = () => showSetPassword('Changer mon mot de passe');
   app.querySelectorAll('nav.tabs button').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; render(); }));
   if (isAdmin) refreshPendingCount();
   const el = $('#content');
@@ -527,8 +538,8 @@ async function tabTeam(el, openId = null) {
   const pmap = Object.fromEntries((profs || []).map((p) => [p.id, p]));
   const bal = (bal0 || []).map((b) => ({ ...b, rest_days: pmap[b.employee_id]?.rest_days || [], color: pmap[b.employee_id]?.color }));
   el.innerHTML = `
-    <div class="note info small">Ajouter un salarié : Supabase → Authentication → Users → <b>Invite user</b>.
-      Il apparaît ici comme <b>inactif</b> : cliquez « Gérer » puis cochez « Actif ».</div>
+    <div class="note info small">Nouveau salarié : la personne qui gère l’outil crée son compte (identifiant <code>op_prenom</code>).
+      Il apparaît ici comme <b>inactif</b> : cliquez « Gérer », cochez « Actif » et ses jours de repos.</div>
     <div class="tablewrap"><table>
       <thead><tr><th>Nom</th><th>Statut</th><th>Repos</th><th class="num">Acquis</th><th class="num">Ajust.</th><th class="num">Validés</th><th class="num">En attente</th><th class="num">Disponible</th><th></th></tr></thead>
       <tbody>${bal.map((b) => `<tr>

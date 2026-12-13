@@ -6,8 +6,14 @@
 //  NEVER put the "secret" / "service_role" key here.
 // ============================================================
 
-export const SUPABASE_URL = 'https://mfddbqwknxtwjilrrpkr.supabase.co';
-export const SUPABASE_KEY = 'sb_publishable_bpy5MfuY1oBT7SoouQVYEA_oyUc5Ur6';
+export const SUPABASE_URL = 'https://VOTRE-PROJET.supabase.co';
+export const SUPABASE_KEY = 'VOTRE_CLE_PUBLIQUE';
+
+// Shared employee mailbox. Employees log in with an identifiant such as
+// "op_alice", which becomes  pharmacie.libron+op_alice@gmail.com  behind the scenes
+// (Gmail and Outlook deliver "+anything" addresses to the main mailbox).
+// Managers keep logging in with their own full email address.
+export const SHARED_EMAIL = 'VOTRE-BOITE-PARTAGEE@gmail.com';
 
 export const PHARMACY_NAME = 'Pharmacie du Libron';
 export const IDLE_MINUTES = 10; // automatic logout after inactivity
