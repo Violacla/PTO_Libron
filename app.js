@@ -114,7 +114,7 @@ function showLogin(message = '') {
       <h1>Congés — ${esc(PHARMACY_NAME)}</h1>
       ${message ? `<div class="note">${esc(message)}</div>` : ''}
       <form id="login">
-        <label>Identifiant (ex. op_alice) ou e-mail<input type="text" name="email" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+        <label>Identifiant (ex. op1) ou e-mail<input type="text" name="email" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
         <label>Mot de passe<input type="password" name="password" required autocomplete="current-password"></label>
         <button type="submit">Se connecter</button>
       </form>
@@ -543,7 +543,7 @@ async function tabTeam(el, openId = null) {
   const pmap = Object.fromEntries((profs || []).map((p) => [p.id, p]));
   const bal = (bal0 || []).map((b) => ({ ...b, rest_days: pmap[b.employee_id]?.rest_days || [], color: pmap[b.employee_id]?.color }));
   el.innerHTML = `
-    <div class="note info small">Nouveau salarié : la personne qui gère l’outil crée son compte (identifiant <code>op_prenom</code>).
+    <div class="note info small">Nouveau salarié : la personne qui gère l’outil crée son compte (identifiant <code>op1</code>, <code>op2</code>…).
       Il apparaît ici comme <b>inactif</b> : cliquez « Gérer », cochez « Actif » et ses jours de repos.</div>
     <div class="tablewrap"><table>
       <thead><tr><th>Nom</th><th>Statut</th><th>Repos</th><th class="num">Acquis</th><th class="num">Ajust.</th><th class="num">Validés</th><th class="num">En attente</th><th class="num">Disponible</th><th></th></tr></thead>
