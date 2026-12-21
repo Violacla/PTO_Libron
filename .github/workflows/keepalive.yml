@@ -1,9 +1,8 @@
-# Pings the database every 2 days so the free Supabase project never pauses
-# (e.g. during the pharmacy's summer closure). Reads URL + key from config.js.
+# Pings the database 4 times a day so the free Supabase project never pauses.
 name: keep-alive
 on:
   schedule:
-    - cron: '17 6 */2 * *'
+    - cron: '23 */6 * * *'
   workflow_dispatch:
 jobs:
   ping:
@@ -14,5 +13,8 @@ jobs:
         run: |
           URL=$(grep -oP "SUPABASE_URL = '\K[^']+" config.js)
           KEY=$(grep -oP "SUPABASE_KEY = '\K[^']+" config.js)
-          curl -fsS -X POST "$URL/rest/v1/rpc/keepalive" \
-            -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}'
+          for i in 1 2 3; do
+            curl -fsS -X POST "$URL/rest/v1/rpc/keepalive" \
+              -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}'
+            sleep 5
+          done
